@@ -18,7 +18,7 @@ $(LIBUV_PREFIX)/lib/libuv.a:
 	make -C $(LIBUV_DIR)
 	make -C $(LIBUV_DIR) install
 
-report/report.pdf: report/report.tex
+report/report.pdf: report/report.tex report/bibfile.bib
 	cd report && latexmk -pdf report.tex
 
 clean:

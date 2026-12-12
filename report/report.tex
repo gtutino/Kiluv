@@ -111,7 +111,7 @@
 %%
 %% The "title" command has an optional parameter,
 %% allowing the author to define a "short title" to be used in page headers.
-\title{Kiluv: Asynchronous command support in Kilo editor using libuv}
+\title{Kiluv: Asynchronous commands support in Kilo editor using libuv}
 
 %%
 %% The "author" command and its associated commands are used to define
@@ -131,7 +131,13 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-  TODO.
+  Asynchronous programming allows to deal with events that are independent of the main program flow.
+  In the last years this paradigm has been implemented in various programming languages and it's largerly used,
+  for instance, in the JavaScript runtime of web browsers for handling the response of async requests.
+  In this report we show how this abstraction works by looking at libuv \cite{libuv}, a library used in Node.js that implements the event loop
+  and asynchronous operations.
+  Then we show how this library can be integrated in Kilo \cite{kilo}, a simple text editor, for achieving asynchronous commands that guarantees
+  interface responsiveness when a command is issued.
 \end{abstract}
 
 %%
@@ -171,7 +177,7 @@
 %%
 %% Keywords. The author(s) should pick words that accurately describe
 %% the work being presented. Separate the keywords with commas.
-\keywords{Asynchronous I/O, Event loop, Text editor}
+\keywords{Asynchronous programming, Asynchronous I/O, Event loop, Text editor}
 %% A "teaser" image appears between the author and affiliation
 %% information and the body of the document, and typically spans the
 %% page.
@@ -190,31 +196,36 @@
 
 
 \section{Introduction}
-TODO.
+\textbf{TODO:} Broader explaination of Asynchronous programming and counterparts, more libuv historical infos, better defintion of the PoC objective.
 
 \section{Libuv}
-TODO.
+\textbf{TODO:} What libouv offers, all the features, main and minor. Talk also about multiplatform.
 
 \subsection{Libuv API \& Usage}
-TODO.
+\textbf{TODO:} Main api and important structures (handles, requests and event loop) and some examples on the usage.
 
 \subsection{Libuv Architeture}
-TODO.
+\textbf{TODO:} Detailed explaination of the architecture and design choices.
 
-\section{Kiluv}
-TODO.
+\section{Kilo editor}
+\textbf{TODO:} Describe what is Kilo editor and how it works.
 
-\subsection{Kilo editor}
-TODO.
-
-\subsection{Specification}
-TODO.
+\section{Kiluv editor}
+\textbf{TODO:} Define briefly what Kiluv is and what wants to achieve (some specification or requirement). Basically we want
+to implement async and also sync commands (to compare them later).
+A command is basically and external call to a program (calling the compiler).
 
 \subsection{Design}
-TODO.
+\textbf{TODO:} How the specification will be satisfied in the editor, with which architectural changes.
 
-\section{Conclusion}
-TODO. Citation exaple \cite{Lamport:LaTeX}.
+\subsection{Implementation}
+\textbf{TODO:} Some interesting implementation details (if any).
+
+\subsection{Performance measures}
+\textbf{TODO:} Some performance measures that shows the difference between an async and a sync command.
+
+\section{Conclusions}
+\textbf{TODO:} Overall results with respect to expectations, limitations, retrospective analysis and possible future works.
 
 %%
 %% The next two lines define the bibliography style to be used, and
