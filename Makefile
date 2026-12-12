@@ -3,11 +3,11 @@
 LIBUV_DIR=vendor/libuv-v1.53.0
 LIBUV_PREFIX=$(CURDIR)/vendor/libuv-v1.53.0-build
 
-CFLAGS=-Wall -Wextra -std=c99 -pedantic -Werror=vla -ggdb
+CFLAGS=-Wall -Wextra -std=c11 -pedantic -Werror=vla -ggdb
 LIBS=-I$(LIBUV_PREFIX)/include -L$(LIBUV_PREFIX)/lib -l:libuv.a
 
 kilo: kilo.c $(LIBUV_PREFIX)/lib/libuv.a
-	$(CC) $(CFLAGS) $(LIBS) kilo.c -o kilo
+	$(CC) $(CFLAGS) kilo.c -o kilo $(LIBS)
 
 $(LIBUV_PREFIX)/lib/libuv.a:
 	mkdir -p $(LIBUV_PREFIX)
