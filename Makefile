@@ -1,10 +1,12 @@
-.PHONY: clean
+.PHONY: all clean
 
 LIBUV_DIR=vendor/libuv-v1.53.0
 LIBUV_PREFIX=$(CURDIR)/vendor/libuv-v1.53.0-build
 
 CFLAGS=-Wall -Wextra -std=c11 -pedantic -Werror=vla -ggdb
 LIBS=-I$(LIBUV_PREFIX)/include -L$(LIBUV_PREFIX)/lib -l:libuv.a
+
+all: kilo report/report.pdf
 
 kilo: kilo.c $(LIBUV_PREFIX)/lib/libuv.a
 	$(CC) $(CFLAGS) kilo.c -o kilo $(LIBS)
@@ -21,5 +23,3 @@ report/report.pdf: report/report.tex
 
 clean:
 	git clean -fdx
-	rm kilo
-	rm -rf $(LIBUV_PREFIX)
