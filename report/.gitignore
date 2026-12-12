@@ -1,6 +1,6 @@
-main.pdf
-main.fdb_latexmk
-main.fls
+report.pdf
+report.fdb_latexmk
+report.fls
 *.log
 *.aux
 *.cfg
