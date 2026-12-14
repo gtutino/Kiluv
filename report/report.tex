@@ -131,13 +131,13 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-  Asynchronous programming allows to deal with events that are independent of the main program flow.
-  In the last years this paradigm has been implemented in various programming languages and it's largerly used,
-  for instance, in the JavaScript runtime of web browsers for handling the response of async requests.
-  In this report we show how this abstraction works by looking at libuv \cite{libuv}, a library used in Node.js that implements the event loop
-  and asynchronous operations.
-  Then we show how this library can be integrated in Kilo \cite{kilo}, a simple text editor, for achieving asynchronous commands that guarantees
-  interface responsiveness when a command is issued.
+  Asynchronous programming is a programming paradigm in which an operation that might block the caller can be started without blocking it.
+  The program can do other work while the operation is pending and handle its result when it completes, for instance by using a callback function.
+  It is widely used in modern programming languages, for instance the JavaScript runtime in web browsers uses asynchronous
+  operations to handle network requests without blocking the main thread.
+  This report explains how this abstraction works by examining libuv\cite{libuv}, a cross-platform library used by Node.js to provide
+  an event loop and support for asynchronous I/O.
+  It then describe how libuv is integrated into Kilo\cite{kilo}, a simple text editor, to run commands asynchronously and help keep the interface responsive.
 \end{abstract}
 
 %%
@@ -196,32 +196,33 @@
 
 
 \section{Introduction}
-\textbf{TODO:} Broader explaination of Asynchronous programming and counterparts, more libuv historical infos, better defintion of the PoC objective.
+\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models, why asynchronous programming
+is convenient, better defintion of the PoC and what we want to achieve, explaining the report structure.
 
 \section{Libuv}
-\textbf{TODO:} What libouv offers, all the features, main and minor. Talk also about multiplatform.
+\textbf{TODO:} What libuv offers (and for which platforms), all the features, main and minor.
 
-\subsection{Libuv API \& Usage}
+\subsection{API \& Usage}
 \textbf{TODO:} Main api and important structures (handles, requests and event loop) and some examples on the usage.
 
-\subsection{Libuv Architeture}
+\subsection{Architeture}
 \textbf{TODO:} Detailed explaination of the architecture and design choices.
-
-\section{Kilo editor}
-\textbf{TODO:} Describe what is Kilo editor and how it works.
 
 \section{Kiluv editor}
 \textbf{TODO:} Define briefly what Kiluv is and what wants to achieve (some specification or requirement). Basically we want
 to implement async and also sync commands (to compare them later).
-A command is basically and external call to a program (calling the compiler).
+A command is basically and external call to a program (calling the compiler for example).
+
+\subsection{Kilo}
+\textbf{TODO:} Describe what is Kilo editor and how it works.
 
 \subsection{Design}
-\textbf{TODO:} How the specification will be satisfied in the editor, with which architectural changes.
+\textbf{TODO:} How the specification will be satisfied in the editor, with which architectural changes in the Kilo editor.
 
 \subsection{Implementation}
-\textbf{TODO:} Some interesting implementation details (if any).
+\textbf{TODO:} Some interesting implementation details.
 
-\subsection{Performance measures}
+\section{Performance measures}
 \textbf{TODO:} Some performance measures that shows the difference between an async and a sync command.
 
 \section{Conclusions}
