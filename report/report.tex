@@ -131,13 +131,17 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-  Asynchronous programming is a programming paradigm in which an operation that might block the caller can be started without blocking it.
-  The program can do other work while the operation is pending and handle its result when it completes, for instance by using a callback function.
-  It is widely used in modern programming languages, for instance the JavaScript runtime in web browsers uses asynchronous
+  Asynchronous programming is an abstraction that allows a thread to avoid blocking when calling a potentially blocking operation.
+  This is achieved by explicitly defining how to handle the result of that operation, usually using a callback function,
+  and deferring the execution of this callback until the operation is complete.
+  In this way the thread can continue the execution and the language runtime will handle the execution of the callback when the operation
+  completes.
+  This methodology is widely used in modern programming languages, for instance the JavaScript runtime uses asynchronous
   operations to handle network requests without blocking the main thread.
-  This report explains how this abstraction works by examining libuv\cite{libuv}, a cross-platform library used by Node.js to provide
+  In this report we explain how this abstraction works by examining libuv\cite{libuv}, a cross-platform library used by Node.js to provide
   an event loop and support for asynchronous I/O.
-  It then describe how libuv is integrated into Kilo\cite{kilo}, a simple text editor, to run commands asynchronously and help keep the interface responsive.
+  We then describe how libuv is integrated into Kilo\cite{kilo}, a simple text editor, to implement asynchronous commands
+  and show how this helps to keep the interface responsive.
 \end{abstract}
 
 %%
@@ -196,8 +200,8 @@
 
 
 \section{Introduction}
-\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models, why asynchronous programming
-is convenient, better defintion of the PoC and what we want to achieve, explaining the report structure.
+\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models. Why asynchronous programming
+is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure.
 
 \section{Libuv}
 \textbf{TODO:} What libuv offers (and for which platforms), all the features, main and minor.
@@ -209,9 +213,9 @@ is convenient, better defintion of the PoC and what we want to achieve, explaini
 \textbf{TODO:} Detailed explaination of the architecture and design choices.
 
 \section{Kiluv editor}
-\textbf{TODO:} Define briefly what Kiluv is and what wants to achieve (some specification or requirement). Basically we want
+\textbf{TODO:} Define what Kiluv is and what wants to achieve (some specification or requirement). Exaplain that we want
 to implement async and also sync commands (to compare them later).
-A command is basically and external call to a program (calling the compiler for example).
+A command is an external call to a program (calling the compiler for example).
 
 \subsection{Kilo}
 \textbf{TODO:} Describe what is Kilo editor and how it works.
@@ -226,7 +230,7 @@ A command is basically and external call to a program (calling the compiler for 
 \textbf{TODO:} Some performance measures that shows the difference between an async and a sync command.
 
 \section{Conclusions}
-\textbf{TODO:} Overall results with respect to expectations, limitations, retrospective analysis and possible future works.
+\textbf{TODO:} Overall results with respect to expectations. Limitations. Retrospective analysis. Possible future works.
 
 %%
 %% The next two lines define the bibliography style to be used, and
