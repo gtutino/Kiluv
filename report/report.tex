@@ -224,8 +224,48 @@ The major features are:
 The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. There is also semi-official and unoffical (Tier 2 and 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
 
 
-\subsection{API \& Usage}
-\textbf{TODO:} Main api and important structures (handles, requests and event loop) and some examples on the usage.
+\subsection{Usage}
+From the user perspective, libuv API provides just a configurable event loop and two abstract structures used to operate: handlers and requests.
+Handlers and requests represents both asynchronous operations, the former represents long-lived objects that can perform operations while active, meanwhile the latter represents short-lived ask-when-need operations.
+A typical example of handler is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
+Every asynchronous operation, identified by an handler or a request, must be inside the event loop for operating correctly.\\
+The typical usage pattern is:
+\begin{enumerate}
+  \item Initialize the event loop structure.
+  \item Initialize handlers.
+  \item Run the loop.
+  \item Cleanup structures when loop ends.
+\end{enumerate}
+
+\subsubsection{Event loop}
+The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to be run based on different sources of events.
+We can have multiple event loops but tied to different threads, since it's not thread-safe. We previously said that it is also configurable, in fact the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to change the behaviour of the loop.\\
+The options in \texttt{uv\_loop\_option} are:
+\begin{itemize}
+  \item \texttt{UV\_LOOP\_BLOCK\_SIGNAL}: Blocks operating system process signals when polling new events.
+  At the moment just for \texttt{SIGPROF} signals are supported.
+  \item \texttt{UV\_METRICS\_IDLE\_TIME}: Accumulate the amount of idle time the event loop spends in the event provider. Then the amout can be retriven using \texttt{uv\_metrics\_idle\_time} function.
+  \item \texttt{UV\_LOOP\_USE\_IO\_URING\_SQPOLL}: Optional specific Linux optimization to handle asynchronous file system operation, which can reduce submission overhead.
+\end{itemize}
+The options in \texttt{uv\_run\_mode} are:
+\begin{itemize}
+  \item \texttt{UV\_RUN\_DEFAULT}: Runs the event loop until there are no more active and referenced handles or requests.
+  \item \texttt{UV\_RUN\_ONCE}: \textbf{TODO}
+  \item \texttt{UV\_RUN\_NOWAIT}: \textbf{TODO}
+\end{itemize}
+
+\subsubsection{Handlers}
+\textbf{TODO}
+
+\subsubsection{Requests}
+\textbf{TODO}
+
+\subsubsection{Error handling}
+\textbf{TODO}
+
+\subsubsection{Example program}
+\textbf{TODO}
+
 
 \subsection{Architeture}
 \textbf{TODO:} Detailed explaination of the architecture and design choices.
