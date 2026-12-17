@@ -204,7 +204,25 @@
 is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure.
 
 \section{Libuv}
-\textbf{TODO:} What libuv offers (and for which platforms), all the features, main and minor.
+Libuv is a multi-platform support library that provides an event loop and asynchronous I/O operations.
+It was primarly developed for use by Node.js, a widely used JavaScript runtime.\\
+The major features are:
+\begin{itemize}
+\item Event loop.
+\item Asynchronous TCP and UDP sockets.
+\item Asynchronous DNS resolution.
+\item Asynchronous file system operations.
+\item File system events.
+\item ANSI escape code controlled TTY.
+\item IPC with socket sharing.
+\item Child processes.
+\item Thread pool.
+\item Signal handling.
+\item High resolution clock.
+\item Threading and synchronization primitives.
+\end{itemize}
+The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. There is also semi-official and unoffical (Tier 2 and 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
+
 
 \subsection{API \& Usage}
 \textbf{TODO:} Main api and important structures (handles, requests and event loop) and some examples on the usage.
