@@ -229,14 +229,14 @@ The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. T
 
 \subsection{Usage}
 \label{sec:usage}
-From the user perspective, libuv API provides just a configurable event loop and two abstract structures used to operate: handlers and requests.
-Handlers and requests represents both asynchronous operations, the former represents long-lived objects that can perform operations while active, meanwhile the latter represents short-lived ask-when-need operations.
-A typical example of handler is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
-Every asynchronous operation, identified by an handler or a request, must be inside the event loop for operating correctly.\\
+From the user perspective, libuv API provides just a configurable event loop and two abstract structures used to operate: handles and requests.
+Handles and requests represents both asynchronous operations, the former represents long-lived objects that can perform operations while active, meanwhile the latter represents short-lived ask-when-need operations.
+A typical example of an handle is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of a request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
+Every asynchronous operation, identified by an handle or a request, must be inside the event loop for operating correctly.\\
 The typical usage pattern is:
 \begin{enumerate}
   \item Initialize the event loop structure.
-  \item Initialize handlers.
+  \item Initialize handles.
   \item Configure and run the loop.
   \item Cleanup structures when loop ends.
 \end{enumerate}
@@ -260,9 +260,48 @@ events.\\ \\
   \item \texttt{UV\_RUN\_NOWAIT}: Like \texttt{UV\_RUN\_ONCE} but it don't wait if there are no pending callbacks.
 \end{itemize}
 
+\subsubsection{Handles}
+Handles represents long-lived objects that can perform operations while active.
+The \texttt{uv\_handle\_t} type is the base type for all the handle types, any concrete handle can be safely casted to this.
+Almost all handle types has some common definitions and functions like callback function type definition, init function, start function, stop function.\\
+The concrete handles that implements that interface are:
+\begin{itemize}
+  \item Timer handle (\texttt{uv\_timer\_t}):\\
+  Schedule a callback to be called in the future, either single-shot or periodic.
+  \item Prepare handle (\texttt{uv\_prepare\_t}):\\
+  Will run the callback once per loop iteration, before polling for I/O.
+  \item Check handle (\texttt{uv\_check\_t}):\\
+  As Prepare handle, but will run the callback after polling for I/O.
+  \item Idle handle (\texttt{uv\_idle\_t}):\\
+  Will run the callback once per loop iteration, before the Prepare handles.
+  \item Poll handle (\texttt{uv\_poll\_t}):\\
+  Used for watching file descriptors, similar to the POSIX syscall poll\cite{poll-syscall} purpose.
+  \item Signal handle (\texttt{uv\_signal\_t}):\\
+  Unix-style signal handling (not all signal types are supported).
+  \item FS Event handle (\texttt{uv\_fs\_event\_t}):\\
+  Watch for path changes, for example file renaming.
+  \item FS Poll handle (\texttt{uv\_fs\_poll\_t}):\\
+  As FS Event handle, but use \texttt{stat} to detect when a file has changed. Useful when working on file systems where FS Event handle don't works.
+  \item Async handle (\texttt{uv\_async\_t}):\\
+  With this handle a thread, different from the event loop thread, can send a wakeup signal to the event loop thread.
+  After the signal is received, the callback is executed by the event loop thread.
+  For this handle we just have an init and a send function.
+  \item Process handle (\texttt{uv\_process\_t}):\\
+  TODO
+  \item UDP handle (\texttt{uv\_udp\_t}):\\
+  TODO
+\end{itemize}
+There is also an abstract subtype, \texttt{uv\_stream\_t}, that provide and abstraction of a duplex communication channel. There are three concrete implementations:
+\begin{itemize}
+  \item TCP handle (\texttt{uv\_tcp\_t}):\\
+  TODO
+  \item Pipe handle (\texttt{uv\_pipe\_t}):\\
+  TODO
+  \item TTY handle (\texttt{uv\_tty\_t}):\\
+  TODO
+\end{itemize}
 
-\subsubsection{Handlers}
-\textbf{TODO}
+
 
 \subsubsection{Requests}
 \textbf{TODO}
