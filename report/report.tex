@@ -45,6 +45,9 @@
 %%
 %%
 \documentclass[sigconf, nonacm]{acmart}
+
+\usepackage{listings}
+
 %%
 %% \BibTeX command to typeset BibTeX logo in the docs
 \AtBeginDocument{%
@@ -225,6 +228,7 @@ The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. T
 
 
 \subsection{Usage}
+\label{sec:usage}
 From the user perspective, libuv API provides just a configurable event loop and two abstract structures used to operate: handlers and requests.
 Handlers and requests represents both asynchronous operations, the former represents long-lived objects that can perform operations while active, meanwhile the latter represents short-lived ask-when-need operations.
 A typical example of handler is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
@@ -233,26 +237,29 @@ The typical usage pattern is:
 \begin{enumerate}
   \item Initialize the event loop structure.
   \item Initialize handlers.
-  \item Run the loop.
+  \item Configure and run the loop.
   \item Cleanup structures when loop ends.
 \end{enumerate}
 
 \subsubsection{Event loop}
 The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to be run based on different sources of events.
-We can have multiple event loops but tied to different threads, since it's not thread-safe. We previously said that it is also configurable, in fact the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to change the behaviour of the loop.\\
-The options in \texttt{uv\_loop\_option} are:
+We can have multiple event loops but tied to different threads, since it's not thread-safe. We previously said that it is also configurable, in fact the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to change the behaviour of the loop.
+The \texttt{uv\_loop\_option} struct refers to the loop structure itself, not on how the polling happens, meanwhile \texttt{uv\_run\_mode} defines how the loop handles the
+events.\\ \\
+\texttt{uv\_loop\_option} is given as an argument to \texttt{uv\_loop\_configure} function, and its values are:
 \begin{itemize}
   \item \texttt{UV\_LOOP\_BLOCK\_SIGNAL}: Blocks operating system process signals when polling new events.
   At the moment just for \texttt{SIGPROF} signals are supported.
   \item \texttt{UV\_METRICS\_IDLE\_TIME}: Accumulate the amount of idle time the event loop spends in the event provider. Then the amout can be retriven using \texttt{uv\_metrics\_idle\_time} function.
   \item \texttt{UV\_LOOP\_USE\_IO\_URING\_SQPOLL}: Optional specific Linux optimization to handle asynchronous file system operation, which can reduce submission overhead.
 \end{itemize}
-The options in \texttt{uv\_run\_mode} are:
+\texttt{uv\_run\_mode} is given as an argument to \texttt{uv\_run} function, and its values are:
 \begin{itemize}
   \item \texttt{UV\_RUN\_DEFAULT}: Runs the event loop until there are no more active and referenced handles or requests.
-  \item \texttt{UV\_RUN\_ONCE}: \textbf{TODO}
-  \item \texttt{UV\_RUN\_NOWAIT}: \textbf{TODO}
+  \item \texttt{UV\_RUN\_ONCE}: Run one loop iteration polling for events, may wait if there are no pending callbacks. If there is no active work it returns.
+  \item \texttt{UV\_RUN\_NOWAIT}: Like \texttt{UV\_RUN\_ONCE} but it don't wait if there are no pending callbacks.
 \end{itemize}
+
 
 \subsubsection{Handlers}
 \textbf{TODO}
@@ -261,10 +268,44 @@ The options in \texttt{uv\_run\_mode} are:
 \textbf{TODO}
 
 \subsubsection{Error handling}
-\textbf{TODO}
+It's a good habit to always check return values to detect errors and handling them.
+Errors are represented as negative numbered constants. Whenever there is a status parameter or an integer return value with a negative value
+means that an error has occurred. There are some auxiliary functions to get a human-readable message (\texttt{uv\_strerror}),
+and the error name itself (\texttt{uv\_err\_name}).
 
 \subsubsection{Example program}
-\textbf{TODO}
+This is a simple program that just prints on the standard output every 500ms, using a timer.
+We can see that it follows the usage pattern defined in Section \ref{sec:usage}.
+There is no error handling just for ease of display here.
+
+\begin{lstlisting}[language=C]
+#include <stdio.h>
+#include <uv.h>
+
+void callback(uv_timer_t *handle) {
+  printf("Timer callback!\n");
+}
+
+int main(void) {
+  // (1) Init event loop
+  uv_loop_t loop;
+  uv_loop_init(&loop);
+  uv_loop_configure(&loop,
+    UV_METRICS_IDLE_TIME);
+
+  // (2) Init handlers
+  uv_timer_t timer;
+  uv_timer_init(&loop, &timer);
+  uv_timer_start(&timer, callback, 0, 500);
+
+  // (3) Configure and run loop
+  uv_run(&loop, UV_RUN_DEFAULT);
+
+  // (4) Cleanup
+  uv_loop_close(&loop);
+  return 0;
+}
+\end{lstlisting}
 
 
 \subsection{Architeture}
