@@ -265,31 +265,31 @@ events.\\ \\
 Handles represents long-lived objects that can perform operations while active.
 The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely casted to this.
 Almost all handle types has some common definitions and functions like: callback function type definition, init function, start function, stop function.\\
-The concrete handles that implements that extends the base handle are:
+The concrete handles that implements the base handle are:
 \begin{itemize}
-  \item Timer handle (\texttt{uv\_timer\_t}):\\
+  \item Timer handle:\\
   Schedule a callback to be called in the future, either single-shot or periodic.
-  \item Prepare handle (\texttt{uv\_prepare\_t}):\\
+  \item Prepare handle:\\
   Will run the callback once per loop iteration, before polling for I/O.
-  \item Check handle (\texttt{uv\_check\_t}):\\
+  \item Check handle:\\
   As Prepare handle, but will run the callback after polling for I/O.
-  \item Idle handle (\texttt{uv\_idle\_t}):\\
+  \item Idle handle:\\
   Will run the callback once per loop iteration, before the Prepare handles.
-  \item Poll handle (\texttt{uv\_poll\_t}):\\
+  \item Poll handle:\\
   Used for watching file descriptors, similar to the POSIX syscall poll\cite{poll-syscall} purpose.
-  \item Signal handle (\texttt{uv\_signal\_t}):\\
+  \item Signal handle:\\
   Unix-style signal handling (not all signal types are supported).
-  \item FS Event handle (\texttt{uv\_fs\_event\_t}):\\
+  \item FS Event handle:\\
   Watch for path changes, for example file renaming.
-  \item FS Poll handle (\texttt{uv\_fs\_poll\_t}):\\
+  \item FS Poll handle:\\
   As FS Event handle, but use \texttt{stat} to detect when a file has changed. Useful when working on file systems where FS Event handle don't works.
-  \item Async handle (\texttt{uv\_async\_t}):\\
+  \item Async handle:\\
   With this handle a thread, different from the event loop thread, can send a wakeup signal to the event loop thread.
   After the signal is received, the callback is executed by the event loop thread.
   For this handle we just have an init and a send function.
-  \item Process handle (\texttt{uv\_process\_t}):\\
+  \item Process handle:\\
   Spawns a new operating system process that can communicate using stream handles, specifically by Pipe handles.
-  \item UDP handle (\texttt{uv\_udp\_t}):\\
+  \item UDP handle:\\
   Enables UDP communication, both client and server side, we have a callback for the receiving event and one for the sending event.
   The sending operation uses a send request type with the associated function.
 \end{itemize}
@@ -298,8 +298,18 @@ requests. There are three concrete stream handle implementations: TCP (\texttt{u
 Each handle implements its init and setup functions.
 
 \subsubsection{Requests}
-\textbf{TODO:} Explain the base interface type as for handles and the concrete types. Tell about the fact that some requests works on handles and other not.
-Requests are not reusable.
+Requests are short-lived object, this means that they don't need init and start as handles and they must be used in one shot.
+Some requests acts on a handle, for example a writing request on a TCP handle, meanwhile others don't have a target handle, for example a Work request.\\
+As for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that implements it are:
+\begin{itemize}
+  \item Connect request: Acts on a Stream handle, used to start a connection.
+  \item Write request: Acts on a Stream handle, used to send data through the stream.
+  \item Shutdown request: Acts on a Stream handle, shutdowns the outgoing side of the stream.
+  \item UDP send request: Like a Write request but specific to UDP handle, since UDP is not a Stream handle subtype.
+  \item FS request: Makes filesystem requests, has all major files operations. It doesn't act on an handle, just uses paths or file descriptors. 
+  \item Work request: Libuv uses a thread pool for supporting some operations. This request can be used to run user code on this thread pool. It doesn't act on an handle.
+  \item Getaddrinfo \& Getnameinfo requests: DNS related functions, just asynchronous. They don't act on an handle.
+\end{itemize}
 
 \subsubsection{Error handling}
 It's a good habit to always check return values to detect errors and handling them.
@@ -324,8 +334,6 @@ int main(void) {
   // (1) Init event loop
   uv_loop_t loop;
   uv_loop_init(&loop);
-  uv_loop_configure(&loop,
-    UV_METRICS_IDLE_TIME);
 
   // (2) Init handlers
   uv_timer_t timer;
