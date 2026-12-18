@@ -67,28 +67,15 @@
 \maketitle
 
 \section{Introduction}
-\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models. Why asynchronous programming
+\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models. Tell about the callback pattern. Why asynchronous programming
 is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure.
 
 \section{Libuv}
-Libuv is a multi-platform support library that provides an event loop and asynchronous I/O operations.
-It was primarily developed for use by Node.js, a widely used JavaScript runtime.\\
-The major features are:
-\begin{itemize}
-\item Event loop.
-\item Asynchronous TCP and UDP sockets.
-\item Asynchronous DNS resolution.
-\item Asynchronous file system operations.
-\item File system events.
-\item ANSI escape code controlled TTY.
-\item IPC with socket sharing.
-\item Child processes.
-\item Thread pool.
-\item Signal handling.
-\item High resolution clock.
-\item Threading and synchronization primitives.
-\end{itemize}
-The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. There is also official but without Continuous integration running checks (Tier 2) and community mantained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
+Libuv is a cross-platform library that provides an event loop and asynchronous I/O operations.
+It was primarily developed for use by Node.js, a widely used JavaScript runtime.
+If offers various asynchronous operations, based on the event loop and the callback pattern, like: sockets, DNS resolution, filesystem operations and events,
+TTY operations, IPC with socket sharing, child processes, thread pool, signal handling, high resolution clock and thread synchronization primitives.
+Libuv is officially supported (Tier 1) for GNU/Linux, macOS and Windows. There is also official support but without Continuous integration running checks (Tier 2) and community mantained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
 
 \subsection{Usage}
 \label{sec:usage}
