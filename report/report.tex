@@ -229,6 +229,7 @@ The library offers official support (Tier 1) for GNU/Linux, macOS and Windows. T
 
 \subsection{Usage}
 \label{sec:usage}
+Some informations exposed in this section are also present in the API reference of libuv documentation\cite{libuv-docs}.
 From the user perspective, libuv API provides just a configurable event loop and two abstract structures used to operate: handles and requests.
 Handles and requests represents both asynchronous operations, the former represents long-lived objects that can perform operations while active, meanwhile the latter represents short-lived ask-when-need operations.
 A typical example of an handle is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of a request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
@@ -244,7 +245,7 @@ The typical usage pattern is:
 \subsubsection{Event loop}
 The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to be run based on different sources of events.
 We can have multiple event loops but tied to different threads, since it's not thread-safe. We previously said that it is also configurable, in fact the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to change the behaviour of the loop.
-The \texttt{uv\_loop\_option} struct refers to the loop structure itself, not on how the polling happens, meanwhile \texttt{uv\_run\_mode} defines how the loop handles the
+The \texttt{uv\_loop\_option} enum refers to the loop structure itself, not on how the polling happens, meanwhile \texttt{uv\_run\_mode} enum defines how the loop handles the
 events.\\ \\
 \texttt{uv\_loop\_option} is given as an argument to \texttt{uv\_loop\_configure} function, and its values are:
 \begin{itemize}
@@ -262,9 +263,9 @@ events.\\ \\
 
 \subsubsection{Handles}
 Handles represents long-lived objects that can perform operations while active.
-The \texttt{uv\_handle\_t} type is the base type for all the handle types, any concrete handle can be safely casted to this.
-Almost all handle types has some common definitions and functions like callback function type definition, init function, start function, stop function.\\
-The concrete handles that implements that interface are:
+The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely casted to this.
+Almost all handle types has some common definitions and functions like: callback function type definition, init function, start function, stop function.\\
+The concrete handles that implements that extends the base handle are:
 \begin{itemize}
   \item Timer handle (\texttt{uv\_timer\_t}):\\
   Schedule a callback to be called in the future, either single-shot or periodic.
@@ -287,24 +288,18 @@ The concrete handles that implements that interface are:
   After the signal is received, the callback is executed by the event loop thread.
   For this handle we just have an init and a send function.
   \item Process handle (\texttt{uv\_process\_t}):\\
-  TODO
+  Spawns a new operating system process that can communicate using stream handles, specifically by Pipe handles.
   \item UDP handle (\texttt{uv\_udp\_t}):\\
-  TODO
+  Enables UDP communication, both client and server side, we have a callback for the receiving event and one for the sending event.
+  The sending operation uses a send request type with the associated function.
 \end{itemize}
-There is also an abstract subtype, \texttt{uv\_stream\_t}, that provide and abstraction of a duplex communication channel. There are three concrete implementations:
-\begin{itemize}
-  \item TCP handle (\texttt{uv\_tcp\_t}):\\
-  TODO
-  \item Pipe handle (\texttt{uv\_pipe\_t}):\\
-  TODO
-  \item TTY handle (\texttt{uv\_tty\_t}):\\
-  TODO
-\end{itemize}
-
-
+At this point we have seen all the concrete types implementing \texttt{uv\_handle\_t}. There is also a sub-hierarchy, with the abstract type \texttt{uv\_stream\_t}, that provide an abstraction of a duplex communication channel. This abstract type implements the functions for shutdown, listen, accept, read and write that can be invoked by using
+requests. There are three concrete stream handle implementations: TCP (\texttt{uv\_tcp\_t}), Pipe (\texttt{uv\_pipe\_t}) and TTY (\texttt{uv\_tty\_t}).
+Each handle implements its init and setup functions.
 
 \subsubsection{Requests}
-\textbf{TODO}
+\textbf{TODO:} Explain the base interface type as for handles and the concrete types. Tell about the fact that some requests works on handles and other not.
+Requests are not reusable.
 
 \subsubsection{Error handling}
 It's a good habit to always check return values to detect errors and handling them.
@@ -313,7 +308,7 @@ means that an error has occurred. There are some auxiliary functions to get a hu
 and the error name itself (\texttt{uv\_err\_name}).
 
 \subsubsection{Example program}
-This is a simple program that just prints on the standard output every 500ms, using a timer.
+This is a simple program that just prints on the standard output every 500ms, using a timer handle.
 We can see that it follows the usage pattern defined in Section \ref{sec:usage}.
 There is no error handling just for ease of display here.
 
