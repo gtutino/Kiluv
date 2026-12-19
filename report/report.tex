@@ -68,98 +68,97 @@
 
 \section{Introduction}
 \textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models. Tell about the callback pattern. Why asynchronous programming
-is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure.
+is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure and syntactic style.
 
 \section{Libuv}
 Libuv is a cross-platform library that provides an event loop and asynchronous I/O operations.
-It was primarily developed for use by Node.js, a widely used JavaScript runtime.
-If offers various asynchronous operations, based on the event loop and the callback pattern, like: sockets, DNS resolution, filesystem operations and events,
+It was primarily developed for being used by Node.js, a well known JavaScript runtime.
+It offers various asynchronous operations, all based on the event loop and the callback pattern abstraction, like sockets, DNS resolution, filesystem operations and events,
 TTY operations, IPC with socket sharing, child processes, thread pool, signal handling, high resolution clock and thread synchronization primitives.
-Libuv is officially supported (Tier 1) for GNU/Linux, macOS and Windows. There is also official support but without Continuous integration running checks (Tier 2) and community mantained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
+Libuv is officially supported (Tier 1) for GNU/Linux, macOS and Windows. There is also official support but without Continuous Integration checks (Tier 2) and community mantained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
 
 \subsection{Usage}
 \label{sec:usage}
-Some informations exposed in this section are also present in the API reference of libuv documentation\cite{libuv-docs}.
-From the user's perspective, libuv API provides three core abstractions: a configurable event loop and two structures used to do work with the supported operations: handles and requests.
-Bot handles and requests represent asynchronous operations, the former represents long-lived objects that can perform operations while active, whereas the latter represents short-lived ask-when-need operations.
-A typical example of a handle is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP requests. And a typical example of a request is \texttt{uv\_write\_t}, used for writing data asynchronously through a stream.
-Every asynchronous operation, identified by a handle or a request, must be inside the event loop for operating correctly.\\
-The typical usage pattern is:
+Some informations presented in this section are also available in the API reference of libuv documentation\cite{libuv-docs}.
+From the user's point of view, libuv API provides three core abstractions: a configurable event loop and two base structures used to work with the supported operations: handles and requests.
+Both handles and requests represent asynchronous operations, the former represents a persistent entity that can perform operations while active, whereas the latter represents one-shot operations.
+A typical example of a handle is \texttt{uv\_tcp\_t}, used to process asynchronous TCP requests. And a typical example of a request is \texttt{uv\_write\_t}, used for send data asynchronously through a stream.
+Every asynchronous operation, identified by a handle or a request, must be tied to an event loop for operating correctly.\\
+A typical usage pattern is:
 \begin{enumerate}
   \item Initialize the event loop structure.
   \item Initialize handles.
-  \item Configure and run the loop.
+  \item Start the handles and run the loop.
   \item Cleanup structures when loop ends.
 \end{enumerate}
 
 \subsubsection{Event loop}
-The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to be run based on different sources of events.
-We can have multiple event loops but each must be tied to its own thread, since it's not thread-safe. We previously said that it is also configurable, in fact, the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to change the behaviour of the loop.
-The \texttt{uv\_loop\_option} enumeration refers to the loop structure itself, not to how the polling happens, meanwhile \texttt{uv\_run\_mode} enumeration defines how the loop handles the
-events.\\ \\
-\texttt{uv\_loop\_option} is given as an argument to \texttt{uv\_loop\_configure} function, and its values are:
+The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to execution, based on different sources of events.
+We can have multiple event loops but each must be tied to its own thread, since its operations are not thread-safe. We previously said that the loop is configurable, in fact, the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to control the behaviour of the loop.
+The \texttt{uv\_loop\_option} enumeration is given as an argument to \texttt{uv\_loop\_configure} function, that should be called before \texttt{uv\_run} function.
+The \texttt{uv\_run\_mode} enumeration is given as an argument to \texttt{uv\_run} function, that will start the event loop.\\ \\
+The values of \texttt{uv\_loop\_option} are:
 \begin{itemize}
-  \item \texttt{UV\_LOOP\_BLOCK\_SIGNAL}: Blocks operating system process signals while polling new events.
-  At the moment only \texttt{SIGPROF} is supported.
-  \item \texttt{UV\_METRICS\_IDLE\_TIME}: Accumulates the amount of idle time the event loop spends in the event provider. Then the amount can be retrived using \texttt{uv\_metrics\_idle\_time} function.
+  \item \texttt{UV\_LOOP\_BLOCK\_SIGNAL}: Blocks operating system signals while polling for new events.
+  At the moment only the \texttt{SIGPROF} signal is supported.
+  \item \texttt{UV\_METRICS\_IDLE\_TIME}: Accumulates the amount of idle time the event loop spends in the event provider. Then the amount can be retrived using the \texttt{uv\_metrics\_idle\_time} function.
   \item \texttt{UV\_LOOP\_USE\_IO\_URING\_SQPOLL}: Optional specific Linux optimization to handle asynchronous file system operation, which can reduce submission overhead.
 \end{itemize}
-\texttt{uv\_run\_mode} is given as an argument to \texttt{uv\_run} function, and its values are:
+The values of \texttt{uv\_run\_mode} are:
 \begin{itemize}
-  \item \texttt{UV\_RUN\_DEFAULT}: Runs the event loop until there are no more active and referenced handles or requests (it can also be stopped early with \texttt{uv\_stop} function).
-  \item \texttt{UV\_RUN\_ONCE}: Runs one loop iteration polling for events, may wait if there are no pending callbacks. If there is no active work it returns.
+  \item \texttt{UV\_RUN\_DEFAULT}: Runs the event loop until there are no more active and referenced handles or requests (it can also be stopped early with the \texttt{uv\_stop} function).
+  \item \texttt{UV\_RUN\_ONCE}: Runs one loop iteration polling for events, may wait if there are no pending callbacks. If there is no active work it stops.
   \item \texttt{UV\_RUN\_NOWAIT}: Like \texttt{UV\_RUN\_ONCE} but it doesn't wait if there are no pending callbacks.
 \end{itemize}
 
 \subsubsection{Handles}
-Handles represent long-lived objects that can perform operations while active.
+Handles represent a persistent entity that can perform operations while active.
 The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely cast to this.
-A major part of all handle types have some common definitions and functions, like callback function type definition, init function, start function, stop function.\\
+A major part of all handle types have some common definitions and functions, like callback function type definition, init function, start function, stop function.
+An handle is tied to an event loop and operated only when started.\\
 The concrete handles that implement the base handle are:
 \begin{itemize}
   \item Timer handle: Schedule a callback to be called in the future, either single-shot or periodic.
   \item Prepare handle: Will run the callback once per loop iteration, before polling for I/O.
   \item Check handle: Like the Prepare handle, but will run the callback after polling for I/O.
   \item Idle handle: Will run the callback once per loop iteration, before the Prepare handles.
-  \item Poll handle: Used for watching file descriptors, with a purpose similar to the POSIX poll system call\cite{poll-syscall}.
-  \item Signal handle: Unix-style signal handling (not all signal types are supported).
+  \item Poll handle: Used for watching file descriptors, with a purpose similar to the POSIX \texttt{poll} system call\cite{poll-syscall}.
+  \item Signal handle: Unix-style signal handling (not all signals are supported).
   \item FS Event handle: Watch for path changes, for example file renaming.
-  \item FS Poll handle: As FS Event handle, but uses \texttt{stat} to detect when a file has changed. Useful when working on file systems where FS Event handles don't work.
-  \item Async handle: With this handle a thread, different from the event loop thread, can send a wakeup signal to the event loop thread.
-  After the signal is received, the callback is executed by the event loop thread.
+  \item FS Poll handle: Like the FS Event handle, but uses \texttt{stat} to detect when a file has changed. Useful when working on file systems where FS Event handles don't work.
+  \item Async handle: With this handle a thread, different from the event loop thread, can send a wakeup message to the event loop thread.
+  After the message is received, the callback is executed by the event loop thread.
   For this handle we just have an init and a send function.
   \item Process handle: Spawns a new operating system process that can communicate using stream handles, specifically by Pipe handles.
   \item UDP handle: Enables UDP communication, both client and server side, we have a callback for the receiving event and one for the sending event.
   The sending operation uses a send request type with the associated function.
 \end{itemize}
-At this point we have seen all the concrete types implementing \texttt{uv\_handle\_t}. There is also a sub-hierarchy, with the abstract type \texttt{uv\_stream\_t}, that provides an abstraction of a duplex communication channel. This abstract type implements the functions for shutdown, listen, accept, read and write that can be invoked by using
-requests. There are three concrete stream handle implementations: TCP (\texttt{uv\_tcp\_t}), Pipe (\texttt{uv\_pipe\_t}) and TTY (\texttt{uv\_tty\_t}).
+At this point we have seen almost all the concrete types implementing \texttt{uv\_handle\_t}. There is also a sub-hierarchy, with the abstract type \texttt{uv\_stream\_t}, that provides an abstraction of a duplex communication channel. This abstract type implements the functions for shutdown, listen, accept, read and write that can be invoked by using requests. There are three concrete stream handle implementations: TCP (\texttt{uv\_tcp\_t}), Pipe (\texttt{uv\_pipe\_t}) and TTY (\texttt{uv\_tty\_t}).
 Each handle implements its init and setup functions.
 
 \subsubsection{Requests}
-Requests are short-lived object, this means that they don't need init and start as handles and they must be used in one shot.
-Some requests acts on a handle, for example a writing request on a TCP handle, meanwhile others don't have a target handle, for example a Work request.\\
-As for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that implements it are:
+Requests represents one-shot operations, this means that they don't need init and start as handles and they must be used not more that once.
+Some requests acts on a handle, for example writing requests send data through steam handles, meanwhile others don't have a target handle, for example work requests.\\
+Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that implements it are:
 \begin{itemize}
   \item Connect request: Acts on a Stream handle, used to start a connection.
   \item Write request: Acts on a Stream handle, used to send data through the stream.
   \item Shutdown request: Acts on a Stream handle, shutdowns the outgoing side of the stream.
   \item UDP send request: Like a Write request but specific to UDP handle, since UDP is not a Stream handle subtype.
-  \item FS request: Makes filesystem requests, has all major files operations. It doesn't act on a handle, just uses paths or file descriptors. 
+  \item FS request: Makes filesystem requests, has all major files operations. It doesn't act on a handle, but on path or file descriptor.
   \item Work request: Libuv uses a thread pool for supporting some operations. This request can be used to run user code on this thread pool. It doesn't act on a handle.
   \item Getaddrinfo \& Getnameinfo requests: DNS related functions, just asynchronous. They don't act on a handle.
 \end{itemize}
 
 \subsubsection{Error handling}
-It's a good habit to always check return values to detect and handle errors.
+It's a good habit to check for return values to detect and handle errors.
 Errors are represented as negative numbered constants. A negative status parameter or integer return value means that an error has occurred.
-There are some auxiliary functions to get a human-readable message (\texttt{uv\_strerror}),
-and the error name itself (\texttt{uv\_err\_name}).
+There are some auxiliary functions for printing errors, like \texttt{uv\_strerror} to get a human-readable message and \texttt{uv\_err\_name} to get the error name itself.
 
 \subsubsection{Example program}
-This is a simple program that just prints on the standard output every 500ms, using a timer handle, and stops after 10 iterations.
+Here we present a simple example program, that just prints on the standard output every 500ms, using a timer handle, and stops after 10 iterations.
 We can see that it follows the usage pattern defined in Section \ref{sec:usage}.
-There is no error handling just for ease of display here.
+The error handling is explicitly missing just for ease of display here.
 
 \begin{lstlisting}[language=C]
 #include <stdio.h>
@@ -183,9 +182,9 @@ int main(void) {
   // (2) Init handlers
   uv_timer_t timer;
   uv_timer_init(&loop, &timer);
-  uv_timer_start(&timer, callback, 0, 500);
 
-  // (3) Configure and run loop
+  // (3) Start the handles and run the loop
+  uv_timer_start(&timer, callback, 0, 500);
   uv_run(&loop, UV_RUN_DEFAULT);
 
   // (4) Cleanup
