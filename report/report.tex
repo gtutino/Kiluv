@@ -28,7 +28,7 @@
   operations to handle network requests without blocking the main thread.
   In this report we explain how this abstraction works by examining libuv\cite{libuv}, a cross-platform library used by Node.js to provide
   an event loop and support for asynchronous I/O.
-  We then describe how libuv is integrated into Kilo\cite{kilo}, a simple text editor, to implement asynchronous commands
+  Then, as a Proof of Concept, we describe how libuv is integrated into Kilo\cite{kilo}, a simple text editor, to implement asynchronous commands
   and show how this helps to keep the interface responsive.
 \end{abstract}
 
@@ -62,15 +62,28 @@
 \ccsdesc[300]{General and reference~Experimentation}
 \ccsdesc[300]{General and reference~Design}
 
-\keywords{Asynchronous programming, Asynchronous I/O, Event loop, Text editor}
+\keywords{Asynchronous programming, Asynchronous I/O, Concurrency models, Event loop, Text editor}
 
 \maketitle
 
 \section{Introduction}
-\textbf{TODO:} Broader explaination of asynchronous programming and compare to other concurrency models. Tell about the callback pattern. Why asynchronous programming
-is convenient. Better defintion of the PoC and what we want to achieve. Explaining the report structure and syntactic style.
+\textbf{TODO:} Why asynchronous programming is convenient. How of asynchronous programming is commonly implemented. Talk about the callback pattern.
+
+\subsection{Other concurrency models}
+\textbf{TODO:} Comparison to other concurrency models. What are pros and cons.
+
+\subsection{Proof of Concept}
+\textbf{TODO:} Definition of the PoC and what we want to achieve.
+
+\subsection{Report organization}
+The report is organized as follows.
+Section \ref{sec:libuv} provides a detailed explaination of libuv, covering its usage and architecture.
+Section \ref{sec:kiluv} shows how Kiluv is implemented, covering design and implementation details.
+Section \ref{sec:performance} exposes some performance measures on Kiluv, comparing synchronous and asynchronous commands.
+Section \ref{sec:conclusions} draws some conclusions with a retrospective analysis, PoC limitations and possible future works.
 
 \section{Libuv}
+\label{sec:libuv}
 Libuv is a cross-platform library that provides an event loop and asynchronous I/O operations.
 It was primarily developed for being used by Node.js, a well known JavaScript runtime.
 It offers various asynchronous operations, all based on the event loop and the callback pattern abstraction, like sockets, DNS resolution, filesystem operations and events,
@@ -93,7 +106,7 @@ A typical usage pattern is:
 \end{enumerate}
 
 \subsubsection{Event loop}
-The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O and scheduling callbacks to execution, based on different sources of events.
+The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O\footnote{Checking a device to determine whether an I/O operation is ready or complete.} and scheduling callbacks to execution, based on different sources of events.
 We can have multiple event loops but each must be tied to its own thread, since its operations are not thread-safe. We previously said that the loop is configurable, in fact, the we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to control the behaviour of the loop.
 The \texttt{uv\_loop\_option} enumeration is given as an argument to \texttt{uv\_loop\_configure} function, that should be called before \texttt{uv\_run} function.
 The \texttt{uv\_run\_mode} enumeration is given as an argument to \texttt{uv\_run} function, that will start the event loop.\\ \\
@@ -137,7 +150,7 @@ At this point we have seen almost all the concrete types implementing \texttt{uv
 Each handle implements its init and setup functions.
 
 \subsubsection{Requests}
-Requests represents one-shot operations, this means that they don't need init and start as handles and they must be used not more that once.
+Requests represents one-shot operations, this means that they don't need init and start like handles and they must be used not more that once.
 Some requests acts on a handle, for example writing requests send data through steam handles, meanwhile others don't have a target handle, for example work requests.\\
 Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that implements it are:
 \begin{itemize}
@@ -197,6 +210,7 @@ int main(void) {
 \textbf{TODO:} Detailed explaination of the architecture and design choices.
 
 \section{Kiluv editor}
+\label{sec:kiluv}
 \textbf{TODO:} Define what Kiluv is and what wants to achieve (some specification or requirement). Exaplain that we want
 to implement async and also sync commands (to compare them later).
 A command is an external call to a program (calling the compiler for example).
@@ -211,9 +225,11 @@ A command is an external call to a program (calling the compiler for example).
 \textbf{TODO:} Some interesting implementation details.
 
 \section{Performance measures}
+\label{sec:performance}
 \textbf{TODO:} Some performance measures that shows the difference between an async and a sync command.
 
 \section{Conclusions}
+\label{sec:conclusions}
 \textbf{TODO:} Overall results with respect to expectations. Limitations. Retrospective analysis. Possible future works.
 
 \bibliographystyle{ACM-Reference-Format}
