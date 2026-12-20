@@ -90,7 +90,7 @@ Libuv is a cross-platform library that provides an event loop and asynchronous I
 It was primarily developed for use by Node.js, a well known JavaScript runtime.
 It offers various asynchronous operations, based on the event loop and the callback pattern abstraction: such as sockets, DNS resolution, filesystem operations and events,
 TTY operations, IPC with socket sharing, child processes, thread pool, signal handling, high resolution clock and thread synchronization primitives.
-Libuv officially supports (Tier 1) for GNU/Linux, macOS and Windows. There is also official support but not tested by Continuous Integration (Tier 2) and community maintained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
+Libuv officially supports (Tier 1) GNU/Linux, macOS and Windows. There is also official support but not tested by Continuous Integration (Tier 2) and community maintained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
 
 \subsection{Usage}
 \label{sec:usage}
@@ -127,7 +127,7 @@ The values of \texttt{uv\_run\_mode} are:
 \end{itemize}
 
 \subsubsection{Handles}
-Handles represent a persistent entity that can perform operations while active.
+A handle represents a persistent entity that can perform operations while active.
 The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely cast to this.
 Most handle types have some common definitions and functions, like callback function type definition, init function, start function, and stop function.
 A handle is tied to an event loop and operates only when active.
@@ -152,7 +152,7 @@ The concrete handles that derive from the base handle are:
 At this point we have seen almost all the concrete types implementing \texttt{uv\_handle\_t}. There is also a sub-hierarchy, with the abstract type \texttt{uv\_stream\_t}, that provides an abstraction of a duplex communication channel. This abstract type implements the functions for listen, accept, read, write and shutdown (the latter two are invoked using requests). There are three concrete stream handle implementations: TCP (\texttt{uv\_tcp\_t}), Pipe (\texttt{uv\_pipe\_t}) and TTY (\texttt{uv\_tty\_t}).
 
 \subsubsection{Requests}
-Requests represents one-shot operations, this means that they don't have init and start functions, unlike handles, and they must be used once.
+A request represents a one-shot operation, this means that it doesn't have init or start functions and it can be used only once.
 Some requests act on a handle, for example writing requests send data through stream handles, whereas others don't have a target handle, for example work requests.\\
 Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that derive from it are:
 \begin{itemize}
@@ -168,10 +168,10 @@ Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concre
 \subsubsection{Lifecycles}
 Event loops, handles and requests follow lifecycle rules.
 An event loop has a simple lifecycle: \texttt{init} $\rightarrow$ \texttt{run} $\rightarrow$ \texttt{closed}.
-Most requests don't need lifecycle management, since they are one-shot. There are some exceptions, namely FS requests and Getaddrinfo requests, which need a cleanup function to be called.
-Handles, instead, have a more involved lifecycle, shown in Figure \ref{fig:handles-lifecycle} as a finite-state automaton.
+Most requests don't need lifecycle management, since they are one-shot. There are some exceptions, namely FS and Getaddrinfo requests, which need a cleanup function to be called.
+Handles, instead, have a more involved lifecycle, shown in Figure \ref{fig:handle-lifecycle} as a finite-state automaton.
 Some handles, like Async and Process, have no starting function because they become active as soon as they are initialized, so their Init and Active state is the same.
-\begin{figure}[h]
+\begin{figure}[ht]
   \centering
   \begin{tikzpicture}[
     ->,
@@ -194,7 +194,7 @@ Some handles, like Async and Process, have no starting function because they bec
 
   \end{tikzpicture}
   \caption{Handle lifecycle.}
-  \label{fig:handles-lifecycle}
+  \label{fig:handle-lifecycle}
 \end{figure}
 
 \subsubsection{Error handling}
