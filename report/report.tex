@@ -1,6 +1,8 @@
 \documentclass[sigconf, nonacm]{acmart}
 
 \usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta}
 
 \AtBeginDocument{%
   \providecommand\BibTeX{{%
@@ -67,7 +69,7 @@
 \maketitle
 
 \section{Introduction}
-\textbf{TODO:} Why asynchronous programming is convenient. How of asynchronous programming is commonly implemented. Talk about the callback pattern.
+\textbf{TODO:} Why asynchronous programming is convenient. How asynchronous programming is commonly implemented. Talk about the callback pattern.
 
 \subsection{Other concurrency models}
 \textbf{TODO:} Comparison to other concurrency models. What are the tradeoffs.
@@ -85,8 +87,8 @@ Section \ref{sec:conclusions} draws some conclusions with a retrospective analys
 \section{Libuv}
 \label{sec:libuv}
 Libuv is a cross-platform library that provides an event loop and asynchronous I/O operations.
-It was primarily developed for being used by Node.js, a well known JavaScript runtime.
-It offers various asynchronous operations, based on the event loop and the callback pattern abstraction: like sockets, DNS resolution, filesystem operations and events,
+It was primarily developed for use by Node.js, a well known JavaScript runtime.
+It offers various asynchronous operations, based on the event loop and the callback pattern abstraction: such as sockets, DNS resolution, filesystem operations and events,
 TTY operations, IPC with socket sharing, child processes, thread pool, signal handling, high resolution clock and thread synchronization primitives.
 Libuv officially supports (Tier 1) for GNU/Linux, macOS and Windows. There is also official support but not tested by Continuous Integration (Tier 2) and community maintained (Tier 3) support for FreeBSD, Linux with musl, Android and other minor platforms.
 
@@ -103,19 +105,19 @@ A typical usage pattern is:
   \item Start the handles and run the loop.
   \item Cleanup structures when loop ends.
 \end{enumerate}
-Of course the handles can be started also after the start of the loop, depending on the use case.
+Of course, handles can also be started after the loop has started.
 
 \subsubsection{Event loop}
 The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O\footnote{Checking whether an I/O operation is ready or complete.} and scheduling callbacks for execution, based on different sources of events.
 We can have multiple event loops but each must be tied to its own thread, since its operations are not thread-safe. We previously said that the loop is configurable, in fact, we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to control the behaviour of the loop.
-The \texttt{uv\_loop\_option} enumeration is given as an argument to \texttt{uv\_loop\_configure} function, which should be called before \texttt{uv\_run} function.
-The \texttt{uv\_run\_mode} enumeration is given as an argument to \texttt{uv\_run} function, which will start the event loop.\\ \\
+The \texttt{uv\_loop\_option} enumeration is given as an argument to the \texttt{uv\_loop\_configure} function, which should be called before \texttt{uv\_run} function.
+The \texttt{uv\_run\_mode} enumeration is given as an argument to the \texttt{uv\_run} function, which will start the event loop.\\ \\
 The values of \texttt{uv\_loop\_option} are:
 \begin{itemize}
   \item \texttt{UV\_LOOP\_BLOCK\_SIGNAL}: Blocks operating system signals while polling for new events.
   At the moment only the \texttt{SIGPROF} signal is supported.
   \item \texttt{UV\_METRICS\_IDLE\_TIME}: Counts the amount of idle time the event loop spends in the kernel's event provider. The amount can be retrieved using the \texttt{uv\_metrics\_idle\_time} function.
-  \item \texttt{UV\_LOOP\_USE\_IO\_URING\_SQPOLL}: Optional Linux-specific behaviour to handle asynchronous file system operation, which can reduce submission overhead.
+  \item \texttt{UV\_LOOP\_USE\_IO\_URING\_SQPOLL}: Optional Linux-specific behaviour to handle asynchronous file system operations, which can reduce submission overhead.
 \end{itemize}
 The values of \texttt{uv\_run\_mode} are:
 \begin{itemize}
@@ -128,8 +130,7 @@ The values of \texttt{uv\_run\_mode} are:
 Handles represent a persistent entity that can perform operations while active.
 The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely cast to this.
 Most handle types have some common definitions and functions, like callback function type definition, init function, start function, stop function.
-A handle is tied to an event loop and operates only when active.
-Moreover, handles have a lifecycle and so they need to be explicitly closed, by using the \texttt{uv\_close} function.\\
+A handle is tied to an event loop and operates only when active.\\
 The concrete handles that derive from the base handle are:
 \begin{itemize}
   \item Timer handle: Schedules a callback to be called in the future, either single-shot or periodic.
@@ -151,7 +152,7 @@ At this point we have seen almost all the concrete types implementing \texttt{uv
 
 \subsubsection{Requests}
 Requests represents one-shot operations, this means that they don't have init and start functions, unlike handles, and they must be used once.
-Some requests act on a handle, for example writing requests send data through steam handles, whereas others don't have a target handle, for example work requests.\\
+Some requests act on a handle, for example writing requests send data through stream handles, whereas others don't have a target handle, for example work requests.\\
 Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concrete requests that derive from it are:
 \begin{itemize}
   \item Connect request: Acts on a Stream handle, used to start a connection.
@@ -163,13 +164,45 @@ Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concre
   \item Getaddrinfo \& Getnameinfo requests: DNS related functions, just asynchronous. They don't act on a handle.
 \end{itemize}
 
+\subsubsection{Lifecycles}
+Event loops, handles and requests have to follow lifecycle rules.
+Event loops just have a straightforward lifecycle: \texttt{init} $\rightarrow$ \texttt{active} $\rightarrow$ \texttt{closed}.
+Most requests don't need lifecycle management, since they are one-shot. There are some exceptions, like FS requests and Getaddrinfo requests that needs cleanup function calling.
+Meanwhile handles have a more involved lifetime, shown in Figure \ref{fig:handles-lifecycle} as a finite state automata.
+Some handles, like Async and Process, don't have a starting function since the init function autostarts them.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    ->,
+    >=Stealth,
+    node distance=1.5cm,
+    every state/.style={draw, circle, minimum size=1.3cm},
+    every edge/.style={draw}
+  ]
+    \node[state, initial, initial text=\texttt{init}] (init) {Init};
+    \node[state, right=of init] (close) {Closing};
+    \node[state, below=of init] (active) {Active};
+    \node[state, right=of active] (inactive) {Inactive};
+
+    \path
+    (init) edge[above, left=10] node{\texttt{start}} (active)
+    (active) edge[above, bend left] node{\texttt{stop}} (inactive)
+    (inactive) edge[below, bend left] node{\texttt{start}} (active)
+    (active) edge[bend left, sloped, above] node{\texttt{close}} (close)
+    (inactive) edge[above, right=10] node{\texttt{close}} (close);
+
+  \end{tikzpicture}
+  \caption{Handle lifecycle.}
+  \label{fig:handles-lifecycle}
+\end{figure}
+
 \subsubsection{Error handling}
 It's a good habit to check for return values to detect and handle errors.
 Errors are represented as negative numbered constants. A negative status parameter or integer return value means that an error has occurred.
 There are some auxiliary functions for printing errors, like \texttt{uv\_strerror} to get a human-readable message and \texttt{uv\_err\_name} to get the error name itself.
 
 \subsubsection{Example program}
-Here we present a simple example program, that prints on the standard output every 500ms, using a timer handle, and stops after 10 iterations.
+Here we present a simple example program that prints on the standard output every 500ms, using a timer handle, and stops after 10 iterations.
 We can see that it follows the usage pattern defined in Section \ref{sec:usage}.
 Error handling is omitted for brevity.
 
@@ -206,11 +239,11 @@ int main(void) {
 \end{lstlisting}
 
 \subsection{Architecture}
-\textbf{TODO:} Detailed explaination of the architecture and design choices.
+\textbf{TODO:} Detailed explanation of the architecture and design choices.
 
 \section{Kiluv editor}
 \label{sec:kiluv}
-\textbf{TODO:} Define what Kiluv is and what wants to achieve (some specification or requirement). Exaplain that we want
+\textbf{TODO:} Define what Kiluv is and what wants to achieve (some specification or requirement). Explain that we want
 to implement async and also sync commands (to compare them later).
 A command is an external call to a program (calling the compiler for example).
 
