@@ -110,7 +110,7 @@ Of course, handles can also be started after the loop has started.
 \subsubsection{Event loop}
 The event loop, identified by the type \texttt{uv\_loop\_t}, takes care of polling for I/O\footnote{Checking whether an I/O operation is ready or complete.} and scheduling callbacks for execution, based on different sources of events.
 We can have multiple event loops but each must be tied to its own thread, since its operations are not thread-safe. We previously said that the loop is configurable, in fact, we have two enumeration types, \texttt{uv\_loop\_option} and \texttt{uv\_run\_mode}, that can be used to control the behaviour of the loop.
-The \texttt{uv\_loop\_option} enumeration is given as an argument to the \texttt{uv\_loop\_configure} function, which should be called before \texttt{uv\_run} function.
+The \texttt{uv\_loop\_option} enumeration is given as an argument to the \texttt{uv\_loop\_configure} function, which should be called before the \texttt{uv\_run} function.
 The \texttt{uv\_run\_mode} enumeration is given as an argument to the \texttt{uv\_run} function, which will start the event loop.\\ \\
 The values of \texttt{uv\_loop\_option} are:
 \begin{itemize}
@@ -129,8 +129,9 @@ The values of \texttt{uv\_run\_mode} are:
 \subsubsection{Handles}
 Handles represent a persistent entity that can perform operations while active.
 The \texttt{uv\_handle\_t} type is the base abstract type for all the handle types, any concrete handle can be safely cast to this.
-Most handle types have some common definitions and functions, like callback function type definition, init function, start function, stop function.
-A handle is tied to an event loop and operates only when active.\\
+Most handle types have some common definitions and functions, like callback function type definition, init function, start function, and stop function.
+A handle is tied to an event loop and operates only when active.
+Every successfully initialized handle must be closed with the \texttt{uv\_close} function for ensuring correct termination.\\
 The concrete handles that derive from the base handle are:
 \begin{itemize}
   \item Timer handle: Schedules a callback to be called in the future, either single-shot or periodic.
@@ -165,12 +166,12 @@ Like for handles there is an abstract base type, \texttt{uv\_req\_t}, the concre
 \end{itemize}
 
 \subsubsection{Lifecycles}
-Event loops, handles and requests have to follow lifecycle rules.
-Event loops just have a straightforward lifecycle: \texttt{init} $\rightarrow$ \texttt{active} $\rightarrow$ \texttt{closed}.
-Most requests don't need lifecycle management, since they are one-shot. There are some exceptions, like FS requests and Getaddrinfo requests that needs cleanup function calling.
-Meanwhile handles have a more involved lifetime, shown in Figure \ref{fig:handles-lifecycle} as a finite state automata.
-Some handles, like Async and Process, don't have a starting function since the init function autostarts them.
-\begin{figure}[htbp]
+Event loops, handles and requests follow lifecycle rules.
+An event loop has a simple lifecycle: \texttt{init} $\rightarrow$ \texttt{run} $\rightarrow$ \texttt{closed}.
+Most requests don't need lifecycle management, since they are one-shot. There are some exceptions, namely FS requests and Getaddrinfo requests, which need a cleanup function to be called.
+Handles, instead, have a more involved lifecycle, shown in Figure \ref{fig:handles-lifecycle} as a finite-state automaton.
+Some handles, like Async and Process, have no starting function because they become active as soon as they are initialized, so their Init and Active state is the same.
+\begin{figure}[h]
   \centering
   \begin{tikzpicture}[
     ->,
@@ -215,7 +216,6 @@ int count = 0;
 void callback(uv_timer_t *handle) {
   printf("Timer callback %d!\n", count);
   if (count == 9) {
-    uv_timer_stop(handle);
     uv_close((uv_handle_t *)handle, NULL);
   }
   count++;
