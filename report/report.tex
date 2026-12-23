@@ -124,7 +124,7 @@ Libuv officially supports (Tier 1) GNU/Linux, macOS and Windows. There is also o
 
 \subsection{Usage}
 \label{sec:usage}
-This section is based on the libuv API reference documentation\cite{libuv-docs}.
+This section is based on the libuv API reference documentation\cite{libuv-docs-api}.
 From the user's point of view, the libuv API provides three core abstractions: a configurable event loop and two base structures used to perform the supported operations: handles and requests.
 Both handles and requests represent asynchronous operations, the former represents a persistent entity that can perform operations while active, whereas the latter represents one-shot operations.
 A typical example of a handle is \texttt{uv\_tcp\_t}, used to perform asynchronous TCP operations. A typical example of a request is \texttt{uv\_write\_t}, used to send data asynchronously through a stream.
@@ -271,53 +271,49 @@ int main(void) {
 \subsection{Architecture}
 Since libuv is cross-platform the implementation provides some common interface that is implemented differently for each platform.
 There is a clear separation of Windows implementation (under the \texttt{win} directory) and Unix-like platforms (under \texttt{unix} directory).
-Then there are some platform independent implementation for some data structures and functions like queues, red-black trees, min-heaps, thread pools, tokenization function, strcpy function and more. Figure \ref{fig:libuv-architecture} shows a graphical representation of what written here. We'll explore the platform independent implementation and specifically the linux implementation, since the mechanisms by offered other platforms are similar.
+Then there are some platform independent implementation for some data structures and functions like queues, red-black trees, min-heaps, thread pools, tokenization function, strcpy function and more.\\
+Figure \ref{fig:libuv-architecture} shows a graphical representation of the logical architecture, according to libuv design overview documentation\cite{libuv-docs-design}.
 
-\begin{figure}[ht]
+\begin{figure}[t]
   \centering
-  \begin{tikzpicture}
+  \resizebox{\columnwidth}{!}{
+    \begin{tikzpicture}[
+      font=\fontsize{16}{18}\selectfont,
+      every node/.style={inner sep=1pt}
+    ]
+      \draw (0,0) rectangle (14.75,7.6);
+      \node[anchor=west, fill=white] at (0.2,7.6) {\texttt{libuv}};
 
-  \draw (0,0) rectangle (8.5,6);
-  \node at (0.5,6.2) {\texttt{libuv}};
+      \draw (0.4,4.25) rectangle (8.0,6.55);
+      \node[anchor=west, fill=white] at (0.55,6.55) {\texttt{Network I/O}};
+      \node[draw, dashed, minimum width=1.5cm, minimum height=0.9cm, align=center] at (1.6,5.3) {TCP};
+      \node[draw, dashed, minimum width=1.5cm, minimum height=0.9cm, align=center] at (3.3,5.3) {UDP};
+      \node[draw, dashed, minimum width=1.5cm, minimum height=0.9cm, align=center] at (5.05,5.3) {TTY};
+      \node[draw, dashed, minimum width=1.5cm, minimum height=0.9cm, align=center] at (6.8,5.3) {Pipe};
+      \node at (4.25,4.5) {\ldots};
 
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (1.1,5.3) {\textbf{\texttt{queue}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (3.2,5.3) {\textbf{\texttt{tree}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (5.3,5.3) {\textbf{\texttt{heap}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (7.4,5.3) {\textbf{\texttt{threadpool}}};
+      \node[draw, minimum width=1.75cm, minimum height=2.3cm, align=center] at (9.125,5.4) {\shortstack{\texttt{File}\\\texttt{I/O}}};
 
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (1.1,4.3) {\textbf{\texttt{strscpy}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (3.2,4.3) {\textbf{\texttt{strtok}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (5.3,4.3) {\textbf{\texttt{timer}}};
-  \node[draw, dashed, minimum width=1.8cm, minimum height=0.6cm] at (7.4,4.3) {\textbf{\texttt{uv-common}}};
+      \node[draw, minimum width=1.75cm, minimum height=2.3cm, align=center] at (11.125,5.4) {\shortstack{\texttt{DNS}\\\texttt{Ops}}};
 
-  \node at (0.9,3.4) {\texttt{unix}};
-  \draw (0.5,0.25) rectangle (4,3.2);
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (1.4,2.7) {\textbf{\texttt{internal}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (3.1,2.7) {\textbf{\texttt{core}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (1.4,1.85) {\textbf{\texttt{linux}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (3.1,1.85) {\textbf{\texttt{poll}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (1.4,1) {\textbf{\texttt{loop}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (3.1,1) {\textbf{\texttt{stream}}};
-  \node at (2.2,0.4) {\textbf{\ldots}};
+      \node[draw, minimum width=2.1cm, minimum height=2.3cm, align=center] at (13.3,5.4) {\shortstack{\texttt{User}\\\texttt{Code}}};
 
-  \node at (4.85,3.4) {\texttt{win}};
-  \draw (4.5,0.25) rectangle (8,3.2);
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (5.4,2.7) {\textbf{\texttt{internal}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (7.1,2.7) {\textbf{\texttt{core}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (5.4,1.85) {\textbf{\texttt{winapi}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (7.1,1.85) {\textbf{\texttt{poll}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (5.4,1) {\textbf{\texttt{loop}}};
-  \node[draw, dashed, minimum width=1.5cm, minimum height=0.6cm] at (7.1,1) {\textbf{\texttt{stream}}};
-  \node at (6.25,0.4) {\textbf{\ldots}};
+      \node[draw, minimum width=5.9cm, minimum height=0.75cm, align=center] at (3.35,3.4) {\texttt{uv\_\_io\_t}};
 
-  \end{tikzpicture}
-  \caption{Libuv architecture overview.}
+      \node[draw, minimum width=1.85cm, minimum height=1.85cm, align=center] at (1.325,1.85) {\texttt{epoll}};
+
+      \node[draw, minimum width=1.85cm, minimum height=1.85cm, align=center] at (3.35,1.85) {\texttt{kqueue}};
+
+      \node[draw, minimum width=1.85cm, minimum height=1.85cm, align=center] at (5.375,1.85) {\shortstack{\texttt{event}\\\texttt{ports}}};
+
+      \node[draw, minimum width=1.45cm, minimum height=2.85cm, align=center] at (7.275,2.35) {\texttt{IOCP}};
+
+      \node[draw, minimum width=6.1cm, minimum height=2.85cm, align=center] at (11.3,2.35) {\texttt{Thread Pool}};
+    \end{tikzpicture}
+  }
+  \caption{Overview of libuv components.}
   \label{fig:libuv-architecture}
 \end{figure}
-
-\subsubsection{Platform-independent features}
-
-\subsubsection{Linux implementation}
 
 \section{Kiluv editor}
 \label{sec:kiluv}
