@@ -81,7 +81,7 @@ A command in this context means executing a shell command from the user interfac
 \subsubsection{The use case}
 Why having this feature is useful? There are many possible use cases that are enabled by this feature. For having a concrete view we will take a ``reference'' use case.
 Consider the scenario in which we are writing a paper in some markup language, for instance Latex.
-Assume that we are writing the paper on ours local machine, because we don't want to pay for a web-hosted service or because we want a real versioning control system.
+Assume that we are writing the paper on our local machine, because we don't want to pay for a web-hosted service or because we want a real versioning control system.
 A convient setup is having the editor and a pdf viewer (usually a viewer that updates automatically when the document changes).
 Having the editor support for asynchronous commands let us working in this loop without leaving the editor:
 \begin{enumerate}
@@ -92,15 +92,20 @@ Having the editor support for asynchronous commands let us working in this loop 
   \item Run another command for pushing the changes to some cloud service that hosts the repository.
 \end{enumerate}
 Here the focus is on having \textbf{asynchronous} commands, we don't want to freeze our text editor when doing any external commands.
-In some case not being asynchronous would break completely our setup. Consider starting the pdf viewer using the text editor, that would block the editor forever.
+In some case not being asynchronous would break completely our setup. Consider starting the pdf viewer using the text editor, that would freeze the editor forever.
 By the way, this is a meta-reference use case, because I'm actually writing this report in this way using GNU Emacs asynchronous commands.
 
 \subsubsection{Requirements}
 Here we state the functional requirements for the PoC. There aren't non-functional requirements,
 even though we'll provide some performance measures between asynchronous and synchronous commands.\\
-(\textbf{R1}) Asynchronous shell commands execution: \textbf{TODO}.\\
-(\textbf{R2}) Synchronous shell commands execution: \textbf{TODO}.\\
-(\textbf{R3}) Display the command output: \textbf{TODO}.
+(\textbf{FR-ASYNC-CMD}) Asynchronous shell commands execution:
+By using some specific editor keybind activate a command input field.
+When the command is given the editor starts the shell process asynchronously, assigning a callback for the process termination event.\\
+(\textbf{FR-SYNC-CMD}) Synchronous shell commands execution:
+By using some specific editor keybind activate a command input field.
+When the command is given the editor starts the shell process, waiting for its output.\\
+(\textbf{FR-DISPLAY-CMD}) Display the command output:
+Every command output is displayed using this function that creates a small window in the editor user interface.
 
 \subsection{Report organization}
 The report is organized as follows.
