@@ -270,11 +270,11 @@ int main(void) {
 
 \subsection{Architecture}
 Since libuv is cross-platform the implementation provides some common interface that is implemented differently for each platform.
-There is a clear separation of Windows implementation and Unix-like platforms.
+There is a clear separation between Windows implementation and Unix-like platforms.
 Figure \ref{fig:libuv-architecture} shows a graphical representation of the logical architecture, according to libuv design overview documentation\cite{libuv-docs-design}.
-The architecture is described in a top-down way, on top we have the user's abstraction for Network I/O, File I/O, DNS operations and User Code.
-The Networking I/O operation are implemented by using the OS-specific polling mechanism, that through non-blocking sockets allows to make the requests asynchrounous.
-Meanwhile the other operations are delegated to a thread pool, since this operations cannot be handled convieniently by OS polling.
+The architecture is described in a top-down way, on top we have the user-side relevant abstractions for Network I/O, File I/O, DNS operations and User Code.
+The Networking I/O operations are implemented by using the OS-specific polling mechanism, that by watching sockets allows to avoid I/O waiting.
+Meanwhile other operations are delegated to a thread pool, since them cannot be handled convieniently by OS polling.
 
 \begin{figure}[t]
   \centering
@@ -318,16 +318,17 @@ Meanwhile the other operations are delegated to a thread pool, since this operat
 \end{figure}
 
 \subsubsection{I/O polling}
-Take a simple program that does some I/O operations over time, usually the ``basic''
-behaviour of the program when a resource is not ready is to repeately check the readiness, wasting computation time.
-Modern operating systems have introduced some mechanisms, called polling mechanisms, for waiting efficiently for I/O,
+Take a simple program that does some I/O operations over time, the standard behaviour of the program when a resource is not ready
+is blocking the process until the resource becomes ready.
+This behaviour doesn't scale well when we have many resources, since it blocks on every single request.
+Modern operating systems have introduced some mechanisms, called polling mechanisms, for waiting efficiently on multiple I/O resources,
 such as epoll\cite{epoll} (Linux), kqueue\cite{kqueue} (BSDs and macOS), IOCP\cite{IOCP} (Windows) and event ports (Solaris).\\
 This solutions have different behavious, that can be distincted in two large categories:
 \begin{itemize}
-  \item Readiness-based: notify that a file descriptor is ready to read or write, don't perfom any operation.
-  (epoll, kqueue and event ports work in this way).
-  \item Completion-based: submit an aynchronous operation and then the notification tells that the operation has been completed,
-  so it performs the operation. (IOCP works in this way).
+  \item Readiness-based: Notify that a file descriptor is ready to read or write, without performing the I/O operation itself.
+  Epoll, kqueue and event ports work in this way when used for network I/O.
+  \item Completion-based: An aynchronous operation is submitted to the OS, then a notification is delivered when the operation has been completed.
+  The notification provides information about the result of the operation. IOCP works in this way.
 \end{itemize}
 However libuv virtualizes that different behaviours, making the execution model consistent across Unix-like systems and Windows.
 The virtualization is achieved by introducing the \texttt{uv\_\_io\_t} type for abstracting Unix-like systems, meanwhile IOCP is used
@@ -348,8 +349,9 @@ The steps for the registration for an event are:
   \item During polling, the platform-specific implementation drains the \texttt{watcher\_queue}, updates the OS-specific poller and then sets \texttt{events} $=$ \texttt{pevents}.
 \end{enumerate}
 Then when an event occurs:
-TODO
-
+\begin{enumerate}
+  \item TODO
+\end{enumerate}
 \textbf{TODO: pending\_queue desc.}
 
 \subsubsection{Thread Pool}
