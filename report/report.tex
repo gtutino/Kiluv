@@ -339,20 +339,23 @@ The \texttt{uv\_\_io\_t} is defined by a structure that includes:
   \item \texttt{bits}: Enum that stores the callback kind.
   \item \texttt{events}: Currently registered bitmask that contains the events to watch for the file descriptor. For example readable and writable events.
   \item \texttt{pevents}: Bitmask that represents the next state for the events to watch, at some point will be applied to the \texttt{events} bitmaks.
-  \item \texttt{watcher\_queue}: Queue that represents an update of the events of interest.
-  \item \texttt{pending\_queue}: Queue for pending callbacks.
+  \item \texttt{watcher\_queue}: Queue that represents updates for the events of interest, will target the platform-specific poller.
+  \item \texttt{pending\_queue}: Queue for deferred callback processing.
 \end{itemize}
 The steps for the registration for an event are:
 \begin{enumerate}
-  \item Use the \texttt{uv\_\_io\_start} function to set the events into \texttt{pevents}.
+  \item Using the \texttt{uv\_\_io\_start} function to start watching new events, by setting the events into \texttt{pevents}.
   \item If \texttt{pevents} $\neq$ \texttt{events} then the watcher gets enqueued into \texttt{watcher\_queue}.
-  \item During polling, the platform-specific implementation drains the \texttt{watcher\_queue}, updates the OS-specific poller and then sets \texttt{events} $=$ \texttt{pevents}.
+  \item During polling, the platform-specific implementation drains the \texttt{watcher\_queue}, updates the platform-specific poller according to \texttt{pevent} and then sets \texttt{events} $:=$ \texttt{pevents}.
 \end{enumerate}
-Then when an event occurs:
+Then when an event occurs, in the \texttt{uv\_run} function polling step:
 \begin{enumerate}
-  \item TODO
+  \item Waits for events using the platform-specific poller.
+  It could be a timeout wait or zero-waiting depending on the loop state and configuration.
+  \item If there are events then the appropriate internal handlers get called.
+  \item The internal handler will call the user's defined callback.
 \end{enumerate}
-\textbf{TODO: pending\_queue desc.}
+The \texttt{pending\_queue} field is relevant only when some callbacks need to be deferred.
 
 \subsubsection{Thread Pool}
 \textbf{TODO}.
