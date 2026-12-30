@@ -318,6 +318,7 @@ Meanwhile other operations are delegated to a thread pool, since them cannot be 
 \end{figure}
 
 \subsubsection{I/O polling}
+\label{sec:polling}
 With blocking I/O, a thread waits until the requested resource becomes ready or the operation completes.
 This behaviour does't scale well when a program needs to manage multiple resources, because the thread cannot process other requests while waiting.
 Modern operating systems have introduced some mechanisms, called polling mechanisms, for waiting efficiently on multiple I/O resources,
@@ -371,7 +372,22 @@ At the implementation level the threads do this steps in an infinite loop with a
 \end{enumerate}
 
 \subsubsection{Execution model}
-\textbf{TODO}: The steps of the loop iteration (\texttt{uv\_run}).
+The main execution happens in the event loop.
+Before starting the iterations the loop time is initialized and then the due timers will run.
+The main loop function is \texttt{uv\_run} and each iteration consists of the following steps:
+\begin{enumerate}
+  \item Check if the loop is alive, checking if there are active handles or requests.
+  If the result is negative the loop stops here.
+  \item Call pending callbacks. Most I/O callbacks are called in the polling step, but sometimes
+  callbacks can be deferred to this step.
+  \item Run active Idle hanldes.
+  \item Run active Prepare hanldes.
+  \item Compute the poll timeout before blocking for I/O according to some specific rules.
+  \item Poll for I/O, as described in Section \ref{sec:polling}.
+  \item Run active Check hanldes.
+  \item Call close callbacks.
+  \item Update loop time and run due timers.
+\end{enumerate}
 
 \section{Kiluv editor}
 \label{sec:kiluv}
