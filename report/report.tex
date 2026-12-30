@@ -69,10 +69,30 @@
 \maketitle
 
 \section{Introduction}
+Asynchronous programming is a general concept, that can have different implementations at the higher level.
+Like for any abstraction we should ask why it is useful and what are the tradeoffs.
+We take as a reference implementation the libuv one, made of functions that start operations asynchronously and callbacks that are called on complete.
+There are other approaches like the async/await pattern used in many mainstream languages,
+that can be indeed based on that reference implementation under the hood (like Node.js).
+
+\subsection{Concurrency}
+Before talking about asynchronous programming we should talk about concurrency.
+Concurrency is a programming paradigm in which we use multiple long-lived thread of controls
+to express the application logic in a collaborative way.
+Programming in a concurrent way can have many advantages, for example:
+\begin{enumerate}
+  \item Enables parallelism when we are on multiple core machines, without any modification.
+  \item Makes distribution easier.
+  \item Throughput increase, even without parallelism. For example in I/O bound programs.
+  \item Capturing the collaboration patterns helps understanding and formalizing better the problem.
+\end{enumerate}
+Now the obvious question is ``Why don't we always program in this way?'', and the simple answer is ``because it's not as easy as it seems''.
+When concurrency meet parallelism there could happen a lot of problems, deadlocks\cite{wikipedia-deadlock} for example.
+
 \textbf{TODO:} Why asynchronous programming is convenient. How asynchronous programming is commonly implemented. Talk about the callback pattern.
 
-\subsection{Other concurrency models}
-\textbf{TODO:} Comparison to other concurrency models. What are the tradeoffs.
+\subsection{Asynchronous programming}
+\textbf{TODO}.
 
 \subsection{Proof of Concept}
 With the PoC we show how asynchronous programming, achieved by libuv, is useful for implementing asynchronous commands for the Kilo text editor.
