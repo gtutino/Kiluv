@@ -357,7 +357,18 @@ Then when an event occurs, in the \texttt{uv\_run} function polling step:
 The \texttt{pending\_queue} field is relevant only when some callbacks need to be deferred.
 
 \subsubsection{Thread Pool}
-\textbf{TODO}: How thread pool works and why is needed.
+Libuv uses a thread pool for implementing File I/O, DNS operations and running user specified code (using work request type).
+The thread pool is global and it's composed of operating system threads, this implies that multiple event loops shares the same threads for executing that operations.
+This choice was made because there are no platform-specific File I/O primitives on which libuv can rely on.
+In this case we see that libuv is not removing blocking operations but just isolating them in worker threads avoiding blocking the event loop thread.
+The default thread pool size is 4 threads, but it can be configured at startup time using the \texttt{UV\_THREADPOOL\_SIZE} enviroment variable
+even though the maximum size is 1024. Each thread has a fixed stack of 8MB.\\
+At the implementation level the threads do this steps in an infinite loop with a lock and a condition variable:
+\begin{enumerate}
+  \item Wait on a condition variable that will notify when there is work to do.
+  \item The first thread that catches the lock takes the work and then releases the lock, so it will not block the thread pool loop.
+  \item The thread executes the operation.
+\end{enumerate}
 
 \subsubsection{Execution model}
 \textbf{TODO}: The steps of the loop iteration (\texttt{uv\_run}).
