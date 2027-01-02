@@ -64,16 +64,17 @@
 \ccsdesc[300]{General and reference~Experimentation}
 \ccsdesc[300]{General and reference~Design}
 
-\keywords{Asynchronous programming, Asynchronous I/O, Concurrency models, Event loop, Text editor}
+\keywords{Asynchronous programming, Asynchronous I/O, Concurrency, Event loop, Text editor}
 
 \maketitle
 
 \section{Introduction}
-Asynchronous programming is a general concept, that can have different implementations at the higher level.
-Like for any abstraction we should ask why it is useful and what are the tradeoffs.
-We take as a reference implementation the libuv one, made of functions that start operations asynchronously and callbacks that are called on complete.
+Asynchronous programming is a general concept and can be implemented in different ways.
+As usual, for any abstraction we introduce we should also ask why it is useful and what are its tradeoffs.
+We take as a reference implementation the libuv library,
+that from the user point of view lets start the operations asynchronously by giving the callbacks that will be called later.
 There are other approaches like the async/await pattern used in many mainstream languages,
-that can be indeed based on that reference implementation under the hood (like Node.js).
+that can be indeed based on that reference implementation under the hood (like for Node.js).
 
 \subsection{Concurrency}
 Before talking about asynchronous programming we should talk about concurrency.
@@ -83,16 +84,20 @@ Programming in a concurrent way can have many advantages, for example:
 \begin{enumerate}
   \item Enables parallelism when we are on multiple core machines, without any modification.
   \item Makes distribution easier.
-  \item Throughput increase, even without parallelism. For example in I/O bound programs.
+  \item Throughput increases. Even on single thread, for example in I/O bound programs.
   \item Capturing the collaboration patterns helps understanding and formalizing better the problem.
 \end{enumerate}
-Now the obvious question is ``Why don't we always program in this way?'', and the simple answer is ``because it's not as easy as it seems''.
-When concurrency meet parallelism there could happen a lot of problems, deadlocks\cite{wikipedia-deadlock} for example.
-
-\textbf{TODO:} Why asynchronous programming is convenient. How asynchronous programming is commonly implemented. Talk about the callback pattern.
+Now one should asks why don't we always write software using this paradigm.
+The simple answer is that concurrency is complex and could become very hard to handle and debug.
+For example, when concurrency meets parallelism there could happen a lot of problems, like deadlocks\cite{wikipedia-deadlock}
+or data races if the thread shares memory.
 
 \subsection{Asynchronous programming}
-\textbf{TODO}.
+With asynchronous programming we could get some benefits of concurrency but avoiding some complexity.
+Asynchronous code is much similar to sequential synchronous one, looking at the code we can identify just one
+single main thread that calls functions and gives to them callbacks.
+The tradeoff is that we are less free than working with concurrent thread, we cannot explain well the collaboration patterns but
+we still have the throughput benefits.
 
 \subsection{Proof of Concept}
 With the PoC we show how asynchronous programming, achieved by libuv, is useful for implementing asynchronous commands for the Kilo text editor.
@@ -393,7 +398,7 @@ At the implementation level the threads do this steps in an infinite loop with a
 
 \subsubsection{Execution model}
 The main execution happens in the event loop.
-Before starting the iterations the loop time is initialized and then the due timers will run.
+Before starting the iterations the loop time is initialized and then the due timers callbacks will run.
 The main loop function is \texttt{uv\_run} and each iteration consists of the following steps:
 \begin{enumerate}
   \item Check if the loop is alive, checking if there are active handles or requests.
@@ -406,7 +411,7 @@ The main loop function is \texttt{uv\_run} and each iteration consists of the fo
   \item Poll for I/O, as described in Section \ref{sec:polling}.
   \item Run active Check hanldes.
   \item Call close callbacks.
-  \item Update loop time and run due timers.
+  \item Update loop time and run due timers callbacks.
 \end{enumerate}
 
 \section{Kiluv editor}
